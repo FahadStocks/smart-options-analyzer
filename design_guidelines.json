@@ -1,0 +1,106 @@
+{
+  "theme": "dark",
+  "archetype": "Archetype 2: The Performance Pro (Tactical Minimalism)",
+  "design_philosophy": "A professional, ultra-dense, 'Control Room' trading floor aesthetic. High-contrast, highly legible, optimized for rapid decision making. No generic SaaS gradients. Uses tactical minimalism with 1px borders, monospace numerals, and intense color coding for market signals.",
+  "colors": {
+    "background": {
+      "default": "#09090b",
+      "surface": "#141417",
+      "panel": "#18181b",
+      "hover": "#27272a"
+    },
+    "text": {
+      "primary": "#ffffff",
+      "secondary": "#a1a1aa",
+      "muted": "#71717a",
+      "inverse": "#000000"
+    },
+    "border": {
+      "default": "#27272a",
+      "focus": "#ffffff",
+      "active": "#3f3f46"
+    },
+    "accents": {
+      "buy_strong_call": "#00C853",
+      "sell_strong_put": "#FF3B30",
+      "volatility_watchlist": "#FF9500",
+      "liquidity_neutral": "#007AFF"
+    },
+    "heatmap_scales": {
+      "positive": ["#004d20", "#007a33", "#00a846", "#00c853", "#33ff77"],
+      "negative": ["#660000", "#990000", "#cc0000", "#ff3b30", "#ff6b60"],
+      "volatility": ["#663a00", "#995700", "#cc7400", "#ff9500", "#ffad33"],
+      "liquidity": ["#003366", "#004c99", "#0066cc", "#007aff", "#3399ff"]
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "IBM Plex Sans Arabic, sans-serif",
+      "body": "IBM Plex Sans Arabic, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scales": {
+      "h1": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h2": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "h3": "text-lg sm:text-xl font-medium",
+      "body": "text-sm sm:text-base",
+      "small": "text-xs sm:text-sm",
+      "micro_label": "text-[10px] sm:text-xs uppercase tracking-widest",
+      "data_large": "text-3xl font-mono font-semibold tracking-tighter",
+      "data_medium": "text-lg font-mono font-medium",
+      "data_small": "text-xs font-mono"
+    },
+    "rtl_guidelines": "Ensure layout flipping for Arabic (dir='rtl'). Use logical CSS properties (e.g., ms-4 instead of ml-4, start/end instead of left/right) across all components."
+  },
+  "layout_and_spacing": {
+    "grid_system": "MODE B: THE 'CONTROL ROOM' GRID",
+    "container": "w-full max-w-[1920px] mx-auto p-2 sm:p-4 md:p-6",
+    "gaps": {
+      "tight": "gap-2",
+      "default": "gap-4",
+      "loose": "gap-6"
+    },
+    "structure": {
+      "top_bar": "col-span-full grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4",
+      "main_heatmap": "col-span-full lg:col-span-8 xl:col-span-9 row-span-2 min-h-[500px]",
+      "side_panel": "col-span-full lg:col-span-4 xl:col-span-3 row-span-2 flex flex-col gap-4",
+      "bottom_data": "col-span-full grid grid-cols-1 lg:grid-cols-2 gap-4"
+    }
+  },
+  "surfaces_and_components": {
+    "panels": "bg-[#141417] border border-zinc-800 rounded-md shadow-sm",
+    "cards": "bg-[#18181b] border border-zinc-800 rounded-sm hover:border-zinc-700 transition-colors",
+    "heatmap_cell": "relative flex flex-col justify-between p-2 border border-black/20 hover:border-white/50 hover:brightness-125 hover:z-10 transition-all cursor-pointer",
+    "badges": "px-2 py-1 text-xs font-bold uppercase tracking-wider rounded-sm",
+    "buttons": "bg-zinc-100 text-zinc-900 hover:bg-white font-medium rounded-sm transition-colors data-[active=true]:bg-blue-600 data-[active=true]:text-white",
+    "inputs": "bg-zinc-900 border border-zinc-700 rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono text-sm"
+  },
+  "motion_and_interaction": {
+    "hover": "transition-all duration-200 ease-in-out",
+    "active": "active:scale-[0.98]",
+    "live_data_update": "animate-pulse bg-white/20",
+    "alert_flash": "animate-[flash_2s_ease-in-out_infinite]",
+    "tooltips": "Fast appear, zero delay, absolute positioning with high z-index (z-50), dark contrast background."
+  },
+  "assets_and_icons": {
+    "library": "@phosphor-icons/react",
+    "style": "duotone for decorative, bold/fill for signals (arrows, alerts)",
+    "usage": "Use icons heavily for data columns (e.g., trending up/down arrows, fire for meme stocks, siren for pump & dump)."
+  },
+  "key_components_instructions": {
+    "HeatmapGrid": "Use a responsive CSS grid with auto-fit/auto-fill or predefined column weights based on market cap. Cells should display Ticker (mono, large), Change % (mono, medium), and Volume/Flow indicator. Background color intensity maps directly to value.",
+    "StockDetailModal": "Dense data view. Left side: Chart/Heat indicator. Right side: Options flow table, AI confidence gauge (circular progress), News feed list.",
+    "KPIBar": "Horizontal scrolling or grid layout for Market Strength, Fear & Greed Index (gauge visual), and top 3 volume leaders. Use large mono typography.",
+    "SmartFlowAlerts": "Telegram-style cards. Left border colored by signal (Green=Call, Red=Put). Monospace data points (Strike, Expiry, IV).",
+    "LanguageToggle": "Top right header toggle (EN/AR). Changing this must update the document dir attribute and swap font families appropriately if needed."
+  },
+  "media_urls": {
+    "placeholder_avatars": [],
+    "backgrounds": [],
+    "brand_logos": []
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure all text on colored heatmap cells maintains at least 4.5:1 contrast. Use black text for lightest colors, white for darker.",
+    "test_ids": "Mandatory data-testid attributes on all interactive elements: e.g., 'heatmap-cell-AAPL', 'tab-nasdaq', 'btn-telegram-alert', 'filter-dropdown'."
+  }
+}
