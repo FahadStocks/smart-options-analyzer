@@ -187,18 +187,29 @@ async def news(limit: int = 20):
 
 @api_router.post("/telegram/send")
 async def telegram_send(req: TelegramRequest):
+    """Build Smart-Flow alert from current technicals + classifier (fast — no LLM)."""
     detail = get_stock_detail(req.ticker)
     quote = detail["quote"]
     flow = detail["flow"]
     options = detail["options"]
     classifier = detail["signal"]
     headline = headline_for_ticker(req.ticker)
-    ai = await analyze_stock(req.ticker, quote, flow, options, classifier, headline, req.language)
+
+    # Heuristic short reason – avoids extra Claude call for instant send
+    sig = classifier["signal"]
+    if sig == "STRONG_CALL":
+        reason = "تدفق شراء قوي مع كسر EMA21 ودعم VWAP وضغط Calls."
+    elif sig == "STRONG_PUT":
+        reason = "تدفق بيعي كثيف مع كسر EMA21 لأسفل وضغط Puts قوي."
+    elif sig == "WATCHLIST":
+        reason = "السهم في منطقة تجميع/توزيع — ينتظر تأكيد الاتجاه."
+    else:
+        reason = "إشارات متعارضة — لا توجد قناعة كافية حالياً."
 
     payload = {
         "ticker": req.ticker.upper(),
         "index": req.index.upper(),
-        "signal": ai.get("verdict", classifier["signal"]),
+        "signal": classifier["signal"],
         "price": quote["price"],
         "targets": classifier["targets"],
         "stop_loss": classifier["stop_loss"],
@@ -208,8 +219,8 @@ async def telegram_send(req: TelegramRequest):
         "ema50": quote["ema50"],
         "vwap": quote["vwap"],
         "news_headline": headline or "—",
-        "ai_reason": ai.get("entry_reason", "—"),
-        "confidence": ai.get("confidence", classifier["confidence"]),
+        "ai_reason": reason,
+        "confidence": classifier["confidence"],
     }
     message = format_signal(payload)
     result = send_signal(message)

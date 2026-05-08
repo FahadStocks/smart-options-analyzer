@@ -15,7 +15,7 @@ export default function TopBar({
 }) {
   return (
     <header
-      className="sticky top-0 z-40 bg-[#09090b]/95 backdrop-blur border-b border-zinc-800"
+      className="sticky top-0 z-50 bg-[#09090b]/95 backdrop-blur border-b border-zinc-800"
       data-testid="top-bar"
     >
       <div className="w-full max-w-[1920px] mx-auto px-3 sm:px-5 py-3 flex items-center gap-3">
