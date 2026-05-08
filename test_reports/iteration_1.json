@@ -1,0 +1,39 @@
+{
+  "summary": "First iteration full-stack test of Smart Flow Heatmap. Backend pytest: 14/14 passed (health, heatmap DOW/NASDAQ/SP500, invalid 404, stock detail with options chain, AI analyze AR+EN with Arabic verification, recommendations filter+history persistence, market sentiment, news, meme/pump alerts, telegram intentionally-not-configured). Frontend Playwright: app-root, top-bar, kpi-bar, heatmap-grid (30 cells), all 3 index tabs switching, recommendations-panel, news-panel, alerts-panel, filter controls (confidence-slider, signal-filter, direction-filter), stock-detail-modal opens with AI analysis + options + targets, send-telegram-btn produces correct Arabic 'not configured' toast (after AI completes ~10s), language-toggle correctly flips dir rtl<->ltr and lang ar<->en when triggered. All ai analyses returned Arabic when language='ar' and English when language='en'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "TopBar in RTL (Arabic) mode", "issues": ["When hovering a row in the Recommendations panel, the hover-tooltip preview (small popover showing TICKER — confidence% / signal / price) can be rendered at the top-left corner of the viewport, visually overlapping the language-toggle button area. The button is still reachable (works via real click events), but the overlap is visually noisy and can briefly intercept hit-testing. Consider repositioning the recommendations row hover preview anchored next to the row, or adding a higher z-index to the TopBar."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_heatmap_api.py",
+    "/app/test_reports/pytest/iteration_1.xml"
+  ],
+  "action_items": [
+    "Optional polish: anchor/contain the Recommendations row hover-tooltip so it does not render at the top-left viewport corner over the TopBar in RTL.",
+    "Optional polish: send-telegram-btn stays in spinner state for the full duration of AI re-generation (~5-10s) on each click. Consider reusing the already-generated AI payload from the modal instead of re-calling analyze_stock inside /api/telegram/send to make the toast appear faster."
+  ],
+  "critical_code_review_comments": [
+    "server.py /api/telegram/send re-runs analyze_stock and Claude call on every request even though the StockDetailModal already has the AI payload — this doubles LLM cost and adds 5-10s latency. Either accept the AI payload in the request body, cache by ticker+language, or skip analysis and use the classifier signal only.",
+    "market_data.py get_market_sentiment() calls get_index_heatmap('SP500') and get_index_heatmap('NASDAQ') which together download 60+ tickers; cache TTL is 30s but cold-call latency can exceed 30-60s and could time out on first request. Consider warming cache on app startup or caching sentiment longer.",
+    "server.py @app.on_event('shutdown') is deprecated in current FastAPI; migrate to lifespan handler.",
+    "RecommendationRecord persistence is best-effort (try/except logged as warning) which is fine, but recommendations/history could grow unbounded - add an index on timestamp and/or a TTL.",
+    "StockDetailModal disables the send-telegram-btn while sending=true with no spinner timeout — if the request stalls, the button stays permanently disabled until modal is closed."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_heatmap_api.py (new file - pytest suite, 14 tests)"
+  ],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "100% functional (all 18 testid flows verified; one cosmetic overlap noted)"},
+  "test_credentials": "N/A — no auth in this app",
+  "seed_data_creation": "MongoDB recommendations collection auto-populated by analyze tests (TEST_ prefix not used since recommendations are real ticker records)",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is hot-reload, MongoDB is local. EMERGENT_LLM_KEY is set; Claude Sonnet 4.5 calls take 4-10s. Telegram tokens are intentionally empty — POST /api/telegram/send must return {sent:false, details.reason contains 'not configured'} (NOT a bug). yfinance falls back to is_live=false synthetic quotes when rate-limited; both modes should be accepted. Frontend RTL is default (language=ar). Pytest file at /app/backend/tests/test_heatmap_api.py covers every endpoint listed in the original review request — reuse it as regression suite. When testing send-telegram-btn flow in Playwright, MUST wait for the modal AI analysis to complete (poll button disabled state) before clicking, then wait up to 15s for the AI re-generation inside /telegram/send before the toast appears.",
+  "rca of the issue": "No real bugs. Two initial frontend test 'failures' were testing-only artifacts: (a) telegram toast — first attempt clicked send-telegram-btn while the modal AI analysis was still in progress (button was disabled so click was no-op); after waiting for enabled state and waiting 9.5s for the in-endpoint Claude call, toast 'تلقرام غير مهيأ - أضف المفاتيح في backend/.env' appears as expected. (b) language-toggle — Playwright's mouse-cursor at top-left after viewport set hovered a Recommendations row, causing its hover preview LI to render over the language-toggle button and intercept the pointer event; using JS .click() (or moving the cursor first) flips dir rtl→ltr and lang ar→en correctly. Functional behavior is correct; only the recommendations preview anchoring is a minor cosmetic improvement."
+}
